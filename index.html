@@ -107,6 +107,27 @@ h2{font-size:clamp(24px,2.15vw,33px);line-height:1.12;letter-spacing:-.045em;fon
 #options{display:grid;justify-items:center;gap:12px;margin-top:25px}
 #options .big{width:91%;height:54px;font-size:20px;margin-bottom:7px;--lift:4px}
 .small{font-size:16px;font-weight:640;padding:6px 13px}
+.result #options{grid-template-columns:1fr 1fr;column-gap:0}
+.result #options .big,#shareTools{grid-column:1/-1;width:100%}
+.result #options .small{padding:0;min-height:40px;width:100%}
+.result #options .small:last-child{border-left:1px solid #1919163b}
+#shareTools{display:grid;grid-template-columns:1fr auto;gap:9px}
+#shareTools button{
+  min-height:46px;gap:9px;font-size:17px;font-weight:690;
+  border:2px solid var(--ink);border-radius:12px
+}
+#shareTools svg{width:20px;height:20px}
+#copyResult{width:50px}
+#shareTools button:active{background:var(--ink);color:var(--paper)}
+#shareResult:has(+ [hidden]),#shareText{grid-column:1/-1}
+#shareText{
+  width:100%;min-width:0;padding:8px;border:1px solid;border-radius:8px;resize:none;
+  color:var(--ink);font:500 16px/1.35 Geist,sans-serif;letter-spacing:-.02em;
+  user-select:text;-webkit-user-select:text;-webkit-touch-callout:default
+}
+#shareTools:has(textarea:not([hidden])) #shareStatus{
+  grid-column:1/-1;position:static;clip-path:none;width:auto;height:auto;font-size:14px
+}
 .score{font-weight:760;font-size:clamp(41px,11.1vw,62px);letter-spacing:-.045em;line-height:1.12}
 .outcome{font-size:21px;font-weight:700;margin:5px 0 18px}
 .data{justify-content:space-between;gap:4px;padding:12px 0;border-bottom:1px solid #1919163b}
@@ -123,6 +144,7 @@ h2{font-size:clamp(24px,2.15vw,33px);line-height:1.12;letter-spacing:-.045em;fon
 @keyframes fall{from{top:-3%;transform:rotate(0)}to{top:101%;transform:rotate(610deg);opacity:.15}}
 @media(hover:hover){
   .tile:hover,.small:hover{color:var(--down)}
+  #shareTools button:hover{background:var(--ink);color:var(--paper)}
   [data-replay]:hover{background:var(--ink);color:var(--paper)}
   .big:not(:active):not([aria-pressed=true]):hover{background:#ff6c3f;transform:translateY(-2px);box-shadow:0 calc(var(--lift) + 2px) var(--ink)}
 }
@@ -194,6 +216,29 @@ h2{font-size:clamp(24px,2.15vw,33px);line-height:1.12;letter-spacing:-.045em;fon
   #close{right:5px;top:6px}
   h2{font-size:20px}
 }
+@media(max-width:400px){
+  .result #options .small{font-size:14px}
+}
+@media(max-height:540px){
+  .result h2{margin-bottom:8px}
+  .result .outcome{margin:0 0 6px}
+  .result .data{padding:5px 0}
+  .result #options{margin-top:12px;row-gap:7px}
+}
+@media(max-height:540px) and (min-width:560px){
+  #panel.result[open]{
+    width:min(680px,94vw);display:grid;grid-template-columns:1fr 1fr;
+    gap:0 24px;padding:12px 20px
+  }
+  .result h2{grid-column:1/-1}
+  .result .score{font-size:34px}
+  .result .data{padding:3px 0}
+  .result .fine{margin-top:6px}
+  .result #options{align-self:center;display:flex;flex-direction:column;margin:0;gap:8px}
+  .result #options .small{min-height:32px;font-size:15px}
+  .result #options .small:last-child{border:0}
+  #shareTools button{font-size:15px;min-height:40px}
+}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -209,6 +254,9 @@ h2{font-size:clamp(24px,2.15vw,33px);line-height:1.12;letter-spacing:-.045em;fon
   <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 0 1 5.6.1c0 2.1-2.9 2.2-2.9 4.5m0 3.3v.15"/></symbol>
   <symbol id="up" viewBox="0 0 24 24"><path d="M4 19 19 4m-12 0h12v12" stroke-width="2.8"/></symbol>
   <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke-width="2.8" d="M5 3 20 12 5 21Z"/></symbol>
+  <symbol id="shareIcon" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3"/></symbol>
+  <symbol id="copyIcon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15.5 5V3H3v12.5h2"/></symbol>
+  <symbol id="copiedIcon" viewBox="0 0 24 24"><path d="m3 12 6 6L21 5" stroke-width="3"/></symbol>
   <symbol id="stopwatch" viewBox="0 0 28 28"><circle cx="14" cy="16" r="10"/><path d="M11 2h6m-3 0v4m7 2 2-2M14 10v6l4 2"/></symbol>
   <symbol id="flag" viewBox="0 0 24 24"><path d="M4 21V3m0 1c6-4 10 4 16 0v10c-6 4-10-4-16 0" stroke-width="2"/><path fill="currentColor" stroke="none" d="M4 4q2-1 5-.5v5Q6 8 4 9Zm5 4.5 6 1.4v5L9 13.5Zm6 1.4v-5q3 1 5-.9v5q-2 2-5 .9"/></symbol>
 </svg>
@@ -265,6 +313,14 @@ h2{font-size:clamp(24px,2.15vw,33px);line-height:1.12;letter-spacing:-.045em;fon
   <div id="body"></div>
   <div id="options"></div>
 </dialog>
+<template id="shareTemplate">
+  <div id="shareTools">
+    <button type="button" id="shareResult"><svg aria-hidden="true"><use href="#shareIcon"/></svg><span></span></button>
+    <button type="button" id="copyResult"><svg aria-hidden="true"><use href="#copyIcon"/></svg></button>
+    <div id="shareStatus" class="sr" role="status"></div>
+    <textarea id="shareText" rows="6" readonly hidden></textarea>
+  </div>
+</template>
 <template id="guide-en">
   <p class="intro">Trade <b>$MOON</b> for 60 seconds.<br>Finish with <b>$2,000</b> or more to win!</p>
   <div class="guideRow"><svg class="buy"><use href="#up"/></svg><p><b class="buy">Hold</b> the screen or space bar to buy with your full balance.</p></div>
@@ -827,7 +883,7 @@ function hide(){
 }
 function show(title,html,actions,back=hide){
   popup=back
-  panel.classList.remove('winner')
+  panel.classList.remove('winner','result')
   put('panelTitle',title)
   el('body').innerHTML=html
   const row=el('options')
@@ -865,6 +921,67 @@ function clearBoard(){
     [say('Cancel','취소'),board],[say('Delete all','모두 삭제'),()=>{save([]);board()}]
   ],board)
 }
+function addSharing(rate){
+  const data={
+    title:'MOONSHOT',
+    text:say('MOONSHOT · 60 seconds\nMy return was '+rate+'. Can you beat it?',
+      'MOONSHOT · 60초 챌린지\n내 수익률은 '+rate+'. 내 기록에 도전해 봐!'),
+    url:'https://commongits-hub.github.io/moonshot/'
+  }
+  const message=data.text+'\n'+data.url
+  const tools=el('shareTemplate').content.firstElementChild.cloneNode(true)
+  const share=tools.querySelector('#shareResult'),copy=tools.querySelector('#copyResult')
+  const label=share.querySelector('span'),status=tools.querySelector('#shareStatus')
+  const field=tools.querySelector('#shareText')
+  const copyLabel=say('Copy result & link','수익률과 링크 복사')
+  let native=typeof navigator.share==='function'
+  try{if(native&&navigator.canShare)native=navigator.canShare(data)}catch{native=false}
+  const action=native?say('Share result','결과 공유'):copyLabel
+  label.textContent=action
+  share.title=native?say('Share your return and the game link','수익률과 게임 링크 공유'):copyLabel
+  copy.title=copyLabel
+  copy.setAttribute('aria-label',copyLabel)
+  copy.hidden=!native
+  const copyIcon=(native?copy:share).querySelector('use')
+  field.value=message
+  field.setAttribute('aria-label',say('Your return and game link','내 수익률과 게임 링크'))
+
+  let busy=false,reset
+  function clearNotice(){
+    label.textContent=action
+    copyIcon.setAttribute('href','#copyIcon')
+    status.textContent=''
+    field.hidden=true
+  }
+  clearNotice()
+  async function send(useNative){
+    if(busy)return
+    busy=true
+    clearTimeout(reset)
+    clearNotice()
+    try{
+      if(useNative){
+        await navigator.share(data)
+      }else{
+        await navigator.clipboard.writeText(message)
+        status.textContent=say('Copied!','복사 완료!')
+        if(!native)label.textContent=status.textContent
+        copyIcon.setAttribute('href','#copiedIcon')
+        reset=setTimeout(clearNotice,2200)
+      }
+    }catch(error){
+      if((useNative&&error?.name==='AbortError')||!tools.isConnected||!panel.open)return
+      status.textContent=say('Select and copy the result below.','아래 문구를 선택해 복사하세요.')
+      field.hidden=false
+      field.focus()
+      field.select()
+    }finally{busy=false}
+  }
+  share.onclick=()=>send(native)
+  copy.onclick=()=>send(false)
+  panel.classList.add('result')
+  el('options').firstElementChild.after(tools)
+}
 function finish(){
   owner=null;mode='over'
   const {balance,bonus,won,collected,trades}=run
@@ -877,11 +994,13 @@ function finish(){
   const line=(label,data)=>'<div class="data"><span>'+label+'</span><strong>'+data+'</strong></div>'
   const hint=!trades?say('Make a trade to save a score.','매매해야 기록에 남아요.'):transient?say('Storage unavailable. Scores last until you reload.','저장이 차단되어 이 창에서만 기록을 볼 수 있어요.'):
     score>=2000?(best?say('A new personal best!','최고 기록을 경신했어요!'):say('You doubled your balance!','자산을 두 배로 불렸어요!')):say(money(2000-score)+' short of the goal.','목표까지 '+money(2000-score)+' 남았어요.')
-  show(title,'<div class="score">'+money(score)+'</div><div class="outcome '+(score>=1000?'buy':'sell')+'">'+percentage(score)+'</div>'+
+  const rate=percentage(score)
+  show(title,'<div class="score">'+money(score)+'</div><div class="outcome '+(score>=1000?'buy':'sell')+'">'+rate+'</div>'+
     line(say('Winning trades','수익 낸 거래'),won+' / '+trades+say('','회'))+line(say('Coins × '+collected,'금화 '+collected+'개'),'+$'+bonus)+
     line(say('Best balance','최고 기록'),records().length?money(records()[0].score):'—')+'<p class="fine">'+hint+'</p>',[
       [say('Play again','한 판 더'),()=>begin()],[say('Retry this chart','같은 코스 재도전'),()=>begin(seed)],[say('Main menu','시작 화면으로'),home]
     ],home)
+  addSharing(rate)
   if(score>=2000){
     panel.classList.add('winner')
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
