@@ -52,6 +52,14 @@ nav{gap:clamp(4px,1.15vw,25px);margin-right:-9px}
   margin:.06em 0 .15em -.05em;letter-spacing:-.047em;font-variant-numeric:tabular-nums
 }
 .playing #balance{font-size:clamp(62px,min(6.7vw,10.8dvh),138px)}
+.challenge:not(.playing) #balance{font-size:min(7.2vw,12.5dvh,158px)}
+.challenge:not(.playing) #balance.longRate{font-size:min(6vw,10dvh,124px)}
+#challengeExit{
+  position:absolute;bottom:calc(7.1dvh - 9px);right:var(--edge);min-height:42px;
+  color:var(--muted);font-weight:620;font-size:clamp(14px,1.1vw,20px);
+  text-decoration:underline;text-underline-offset:4px
+}
+#challengeExit:hover{color:var(--down)}
 .target{gap:.4em;font-weight:560}
 .target b{font-weight:720}
 .target svg{width:1.24em;height:1.24em}
@@ -129,7 +137,14 @@ h2{font-size:clamp(24px,2.15vw,33px);line-height:1.12;letter-spacing:-.045em;fon
   grid-column:1/-1;position:static;clip-path:none;width:auto;height:auto;font-size:14px
 }
 .score{font-weight:760;font-size:clamp(41px,11.1vw,62px);letter-spacing:-.045em;line-height:1.12}
-.outcome{font-size:21px;font-weight:700;margin:5px 0 18px}
+.outcome{display:block;font-size:21px;font-weight:700;margin:5px 0 18px}
+.versus{
+  display:grid;grid-template-columns:1fr 1fr;
+  margin:17px 0 10px;padding:13px 0;border-block:1px solid;
+  font-size:14px;font-weight:580;line-height:1.3
+}
+.versus>div+div{border-left:1px solid #19191650}
+.versus strong{display:block;margin:3px 0 0;font-size:clamp(18px,5.6vw,24px);font-weight:750}
 .data{justify-content:space-between;gap:4px;padding:12px 0;border-bottom:1px solid #1919163b}
 .data strong{font-weight:720}
 .data em{font-size:18px;font-style:normal;font-weight:760;width:1.25em;color:var(--muted)}
@@ -153,6 +168,8 @@ h2{font-size:clamp(24px,2.15vw,33px);line-height:1.12;letter-spacing:-.045em;fon
   #hud{top:calc(var(--navH) + 5dvh)}
   .quote{left:50%;transform:translateX(-50%);bottom:auto;top:calc(var(--navH) + 24dvh)}
   .playing #balance{font-size:7.9vw}
+  .challenge:not(.playing) #balance{font-size:10.9vw}
+  .challenge:not(.playing) #balance.longRate{font-size:8.2vw}
   #actions{bottom:max(8dvh,calc(12px + env(safe-area-inset-bottom)))}
 }
 @media(max-width:700px){
@@ -165,6 +182,8 @@ h2{font-size:clamp(24px,2.15vw,33px);line-height:1.12;letter-spacing:-.045em;fon
   .meta,.target,.pickups,.quote,#status{font-size:clamp(13px,3.7vw,17px)}
   #balance{font-size:min(13.5vw,82px)}
   .playing #balance{font-size:10.2vw}
+  .challenge:not(.playing) #balance{font-size:min(12vw,9dvh)}
+  .challenge:not(.playing) #balance.longRate{font-size:min(8.6vw,8dvh)}
   .time{font-size:clamp(22px,6.3vw,36px)}
   .track{margin-top:9px;height:6px}
   .big{width:min(64vw,287px);height:clamp(54px,7.45dvh,70px);font-size:21px}
@@ -215,6 +234,24 @@ h2{font-size:clamp(24px,2.15vw,33px);line-height:1.12;letter-spacing:-.045em;fon
   .data{font-size:13px}
   #close{right:5px;top:6px}
   h2{font-size:20px}
+}
+@media(max-width:700px) and (orientation:portrait){
+  .challenge:not(.playing) #actions{bottom:max(8dvh,calc(48px + env(safe-area-inset-bottom)))}
+  #challengeExit{
+    bottom:max(.7dvh,env(safe-area-inset-bottom));right:50%;transform:translateX(50%);
+    min-height:38px;font-size:13px
+  }
+}
+@media(max-width:700px) and (orientation:landscape){
+  #challengeExit{font-size:12px;bottom:1dvh}
+}
+@media(max-height:680px){
+  .versus{padding:7px 0;margin:10px 0 6px;font-size:13px}
+  .versus strong{font-size:18px;margin-top:1px}
+}
+@media(max-height:540px){
+  .versus{margin:5px 0;padding:4px 0;font-size:12px}
+  .versus strong{font-size:16px;margin:0}
 }
 @media(max-width:400px){
   .result #options .small{font-size:14px}
@@ -285,7 +322,7 @@ h2{font-size:clamp(24px,2.15vw,33px);line-height:1.12;letter-spacing:-.045em;fon
     <div class="equity">
       <div class="meta"><span id="balanceLabel" data-ko="잔액">Balance</span><span id="change" hidden></span></div>
       <strong id="balance">$1,000</strong>
-      <div class="target"><svg><use href="#flag"/></svg><span data-ko="목표">Goal</span><b>$2,000</b></div>
+      <div class="target"><svg aria-hidden="true"><use href="#flag"/></svg><span id="goalLabel">Goal</span><b id="goalValue">$2,000</b></div>
     </div>
     <div class="timer">
       <div class="time"><svg aria-hidden="true"><use href="#stopwatch"/></svg><span class="sr" data-ko="남은 시간">Time left</span><strong id="clock">01:00</strong></div>
@@ -295,7 +332,7 @@ h2{font-size:clamp(24px,2.15vw,33px);line-height:1.12;letter-spacing:-.045em;fon
   </section>
   <div id="actions">
     <div id="launch">
-      <button class="big" id="start"><svg><use href="#play"/></svg><span data-ko="게임 시작">Start game</span></button>
+      <button class="big" id="start"><svg aria-hidden="true"><use href="#play"/></svg><span id="startLabel">Start game</span></button>
       <p class="controls"><span data-ko="누르면 매수">Hold to buy</span><i></i><span data-ko="떼면 매도">Release to sell</span></p>
     </div>
     <div id="orders" hidden>
@@ -304,6 +341,7 @@ h2{font-size:clamp(24px,2.15vw,33px);line-height:1.12;letter-spacing:-.045em;fon
       <p class="controls" id="hint"><span data-ko="화면을 누르거나 스페이스바를 누르세요">Press the screen or hold Space</span></p>
     </div>
   </div>
+  <button id="challengeExit" data-ko="일반 게임으로" hidden>Skip challenge</button>
   <div class="quote" hidden>$MOON <span id="quote"></span></div>
   <div id="announce" role="status" class="sr"></div>
 </main>
@@ -457,6 +495,31 @@ function setHolding(run, t, holding) {
     sell(run)
   }
   return run
+}
+
+;
+// c1 uses the original 60-second market generator and its coin schedule.
+// The fragment is a friendly challenge, never a score to import into local records.
+function challengeHash(seed,score){
+  return '#c1-'+seed.toString(36)+'-'+Math.round(score*100).toString(36)
+}
+function readChallenge(hash){
+  const match=/^#c1-([a-z0-9]{1,7})-([a-z0-9]{1,7})$/.exec(hash)
+  if(!match)return null
+  const seed=parseInt(match[1],36),cents=parseInt(match[2],36)
+  if(seed>0xffffffff||cents>0xffffffff||challengeHash(seed,cents/100)!==hash)return null
+  return {seed,score:cents/100}
+}
+
+// With a $1,000 opening balance, 0.01% corresponds to ten cents.
+function returnPoints(balance){
+  const cents=Math.round(balance*100)-100000
+  const points=Math.round(Math.abs(cents)/10)
+  return cents<0&&points?-points:points
+}
+function percentage(balance){
+  const points=returnPoints(balance)
+  return (points>=0?'+':'')+(points/100).toFixed(2)+'%'
 }
 
 ;
@@ -701,7 +764,6 @@ const app=el('app'),panel=el('panel'),trade=el('trade'),hud=el('hud')
 const sky=createSky(el('flight'),el('coin'),el('ship'),el('moon'))
 const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'})
 const money=n=>dollars.format(n)
-const percentage=sum=>(sum>=1000?'+':'')+((sum-1000)/10).toFixed(2)+'%'
 const put=(id,text)=>{const node=el(id);if(node.textContent!==text)node.textContent=text}
 let korean=false
 const say=(en,ko)=>korean?ko:en
@@ -720,8 +782,7 @@ function applyLanguage(){
   }
   put('announce','')
 }
-el('language').onclick=e=>{korean=!korean;applyLanguage();if(e.detail>0)el('language').blur()}
-applyLanguage()
+el('language').onclick=e=>{korean=!korean;applyLanguage();surface(true);if(e.detail>0)el('language').blur()}
 
 const storageKey='moonshot:best:v1'
 let transient=false,memory=[]
@@ -765,14 +826,24 @@ el('sound').onclick=e=>{
 }
 
 let run=null,seed=0,mode='home',origin=0,owner=null,popup=null,lastDraw=-100
+let challenge=readChallenge(location.hash)
 const randomSeed=()=>Math.floor(Math.random()*4294967296)
 function surface(home){
   for(const id of ['records','launch','language'])el(id).hidden=!home
   for(const id of ['orders','change','pause'])el(id).hidden=home
   document.querySelector('.quote').hidden=home
   document.querySelector('.pickups').hidden=home
+  app.classList.toggle('challenge',!!challenge)
+  el('challengeExit').hidden=!home||!challenge
+  const target=challenge?percentage(challenge.score):null
+  put('goalLabel',!challenge?say('Goal','목표'):home?say('Same chart · Start with','같은 차트 · 시작 금액'):say('Friend’s return','친구 수익률'))
+  put('goalValue',!challenge?'$2,000':home?'$1,000':target)
   if(home){
-    put('balanceLabel',say('Balance','잔액'));put('balance','$1,000');put('clock','01:00')
+    put('startLabel',challenge?say('Take challenge','같은 차트로 도전'):say('Start game','게임 시작'))
+    put('balanceLabel',challenge?say('Friend’s return','친구 수익률'):say('Balance','잔액'))
+    put('balance',target||'$1,000')
+    el('balance').classList.toggle('longRate',!!target&&target.length>8)
+    put('clock','01:00')
     el('timebar').style.transform=''
     hud.classList.remove('urgent','onTarget')
   }
@@ -781,12 +852,23 @@ function surface(home){
 function home(){
   hide()
   mode='home';owner=null;run=null;sky.reset()
+  challenge=readChallenge(location.hash)
   surface(true)
   put('announce','')
   sky.draw(null,performance.now())
 }
-function begin(s=randomSeed()){
+function leaveChallenge(){
+  try{history.replaceState(null,'',location.href.split('#')[0])}
+  catch{location.hash=''}
+  home()
+  el('start').focus({preventScroll:true})
+}
+function startGame(){
+  begin(challenge?.seed,challenge)
+}
+function begin(s=randomSeed(),opponent=null){
   hide()
+  challenge=opponent
   seed=s;owner=null;mode='playing'
   sky.reset()
   run=createRun(createMarket(seed))
@@ -795,15 +877,16 @@ function begin(s=randomSeed()){
   origin=performance.now()
   play('boost')
   render()
-  put('announce',say('Game started. Hold the screen or space bar to buy. Release to sell.','게임 시작. 화면이나 스페이스바를 누르면 매수, 떼면 매도합니다.'))
+  const intro=challenge?say('Beat '+percentage(challenge.score)+'. ','친구 수익률 '+percentage(challenge.score)+'에 도전합니다. '):say('Game started. ','게임 시작. ')
+  put('announce',intro+say('Hold the screen or space bar to buy. Release to sell.','화면이나 스페이스바를 누르면 매수, 떼면 매도합니다.'))
 }
 function render(){
   const {balance,t,holding,entry,market,bonus,collected}=run
   const left=Math.ceil((DURATION-t)/1000)
   const price=priceAt(market,t)
-  const onTarget=Math.round(balance*100)>=200000
+  const onTarget=challenge?returnPoints(balance)>returnPoints(challenge.score):Math.round(balance*100)>=200000
   hud.classList.toggle('onTarget',onTarget)
-  put('balanceLabel',onTarget?say('Goal reached!','목표 달성!'):say('Balance','잔액'))
+  put('balanceLabel',!onTarget?say('Balance','잔액'):challenge?say('Ahead','앞서는 중'):say('Goal reached!','목표 달성!'))
   put('balance',money(balance));put('change',percentage(balance))
   el('change').style.color=balance===1000?'':balance>1000?'var(--up)':'var(--down)'
   put('clock',left===60?'01:00':'00:'+String(left).padStart(2,'0'));el('timebar').style.transform='scaleX('+(1-t/DURATION)+')'
@@ -901,6 +984,12 @@ function show(title,html,actions,back=hide){
 function help(){
   const back=mode==='paused'?paused:hide
   show(say('How to play','게임 방법'),el(say('guide-en','guide-ko')).innerHTML,[[mode==='paused'?say('Back','돌아가기'):say('Got it','확인'),back]],back)
+  if(challenge){
+    const target=percentage(challenge.score)
+    el('body').querySelector('.intro').textContent=say(
+      'Start with $1,000. Beat your friend’s '+target+' return on the same 60-second chart.',
+      '$1,000으로 시작해요. 같은 60초 차트에서 친구 수익률 '+target+'를 넘어 보세요.')
+  }
 }
 function board(){
   const list=records()
@@ -921,12 +1010,12 @@ function clearBoard(){
     [say('Cancel','취소'),board],[say('Delete all','모두 삭제'),()=>{save([]);board()}]
   ],board)
 }
-function addSharing(rate){
+function addSharing(rate,score){
   const data={
     title:'MOONSHOT',
-    text:say('MOONSHOT · 60 seconds\nMy return was '+rate+'. Can you beat it?',
-      'MOONSHOT · 60초 챌린지\n내 수익률은 '+rate+'. 내 기록에 도전해 봐!'),
-    url:'https://commongits-hub.github.io/moonshot/'
+    text:say('MOONSHOT · 60 seconds\nMy return was '+rate+'. Can you beat it on the same chart?',
+      'MOONSHOT · 60초 챌린지\n내 수익률은 '+rate+'. 같은 차트로 도전해 봐!'),
+    url:'https://commongits-hub.github.io/moonshot/'+challengeHash(seed,score)
   }
   const message=data.text+'\n'+data.url
   const tools=el('shareTemplate').content.firstElementChild.cloneNode(true)
@@ -989,19 +1078,28 @@ function finish(){
   const score=Math.round(balance*100)/100
   const best=trades>0&&list.length>0&&score>list[0].score
   if(trades)save([{score,seed,date:Date.now()},...list].sort((a,b)=>b.score-a.score).slice(0,5))
-  const title=score>=2000?say('To the moon!','목표 달성!'):best?say('New high score!','최고 기록!'):say('Time’s up!','시간 종료!')
-  if(score>=2000)play('coin')
+  const lead=challenge?returnPoints(score)-returnPoints(challenge.score):0
+  const victory=challenge?lead>0:score>=2000
+  const title=challenge
+    ?lead>0?say('You win!','도전 성공!'):lead<0?say('Your friend wins!','친구 승리!'):say('It’s a tie!','무승부!')
+    :victory?say('To the moon!','목표 달성!'):best?say('New high score!','최고 기록!'):say('Time’s up!','시간 종료!')
+  if(victory)play('coin')
   const line=(label,data)=>'<div class="data"><span>'+label+'</span><strong>'+data+'</strong></div>'
   const hint=!trades?say('Make a trade to save a score.','매매해야 기록에 남아요.'):transient?say('Storage unavailable. Scores last until you reload.','저장이 차단되어 이 창에서만 기록을 볼 수 있어요.'):
-    score>=2000?(best?say('A new personal best!','최고 기록을 경신했어요!'):say('You doubled your balance!','자산을 두 배로 불렸어요!')):say(money(2000-score)+' short of the goal.','목표까지 '+money(2000-score)+' 남았어요.')
+    challenge?null:victory?(best?say('A new personal best!','최고 기록을 경신했어요!'):say('You doubled your balance!','자산을 두 배로 불렸어요!')):say(money(2000-score)+' short of the goal.','목표까지 '+money(2000-score)+' 남았어요.')
   const rate=percentage(score)
-  show(title,'<div class="score">'+money(score)+'</div><div class="outcome '+(score>=1000?'buy':'sell')+'">'+rate+'</div>'+
+  const mine='<strong class="outcome '+(score>=1000?'buy':'sell')+'">'+rate+'</strong>'
+  const comparison=challenge?'<div class="versus"><div>'+say('Your return','내 수익률')+mine+'</div><div>'+
+    say('Friend’s return','친구 수익률')+'<strong id="friendRate">'+percentage(challenge.score)+'</strong></div></div>':mine
+  const retry=[say('Retry this chart','같은 코스 재도전'),()=>begin(seed,challenge)]
+  const menu=[say('Main menu','시작 화면으로'),home]
+  const actions=challenge?[retry,[say('Random chart','무작위 차트'),()=>{leaveChallenge();begin()}],menu]:
+    [[say('Play again','한 판 더'),()=>begin()],retry,menu]
+  show(title,'<div class="score">'+money(score)+'</div>'+comparison+
     line(say('Winning trades','수익 낸 거래'),won+' / '+trades+say('','회'))+line(say('Coins × '+collected,'금화 '+collected+'개'),'+$'+bonus)+
-    line(say('Best balance','최고 기록'),records().length?money(records()[0].score):'—')+'<p class="fine">'+hint+'</p>',[
-      [say('Play again','한 판 더'),()=>begin()],[say('Retry this chart','같은 코스 재도전'),()=>begin(seed)],[say('Main menu','시작 화면으로'),home]
-    ],home)
-  addSharing(rate)
-  if(score>=2000){
+    line(say('Best balance','최고 기록'),records().length?money(records()[0].score):'—')+(hint?'<p class="fine">'+hint+'</p>':''),actions,home)
+  addSharing(rate,score)
+  if(victory){
     panel.classList.add('winner')
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
       const sparks=document.createElement('div')
@@ -1019,7 +1117,9 @@ function finish(){
 }
 
 el('help').onclick=()=>mode==='playing'?pause(true):help()
-el('start').onclick=()=>begin()
+el('start').onclick=startGame
+el('challengeExit').onclick=leaveChallenge
+window.addEventListener('hashchange',()=>{if(mode==='home')home()})
 el('pause').onclick=()=>pause()
 el('records').onclick=board
 el('close').onclick=()=>popup?.()
@@ -1039,9 +1139,9 @@ window.addEventListener('keydown',e=>{
   if(panel.open||e.ctrlKey||e.metaKey||e.altKey)return
   if(e.code==='Escape'&&mode==='playing'){e.preventDefault();pause();return}
   if(e.code!=='Space'&&!(e.code==='Enter'&&e.target===trade))return
-  if(e.target.closest('nav'))return
+  if(e.target.closest('nav')||e.target===el('challengeExit'))return
   e.preventDefault()
-  if(mode==='home')begin()
+  if(mode==='home')startGame()
   else press(e.code)
 })
 window.addEventListener('keyup',e=>{
@@ -1068,6 +1168,8 @@ function frame(now){
   }
   requestAnimationFrame(frame)
 }
+applyLanguage()
+surface(true)
 requestAnimationFrame(frame)
 
 })()</script>
